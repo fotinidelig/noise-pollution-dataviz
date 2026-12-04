@@ -52,15 +52,17 @@
   min-width: 0;
 }
 
+/* Shared chart type: IBM Plex Sans — title 500 / axis 400 / body 400 */
 .calm-chart__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #e8f2ea;
-  font-family: var(--font-display, "BBH Hegarty", "Helvetica Neue", Arial, sans-serif);
-  font-size: 1.2rem;
-  letter-spacing: 0.03em;
-  line-height: 1.2;
+  font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
 }
 
 .calm-chart__legend {
@@ -68,7 +70,9 @@
   align-items: center;
   gap: 0.4rem 0.55rem;
   color: #b7c9bc;
-  font-size: 1rem;
+  font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -169,14 +173,16 @@
 .calm-chart__y-tick {
   fill: #b7c9bc;
   font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
-  font-size: 14px;
+  font-size: 11px;
+  font-weight: 400;
 }
 
 .calm-chart__band {
   fill: #9eb5a8;
   font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -191,7 +197,8 @@
 .calm-chart__label {
   fill: #e8f4ec;
   font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
-  font-size: 15px;
+  font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0.02em;
   pointer-events: none;
   paint-order: stroke;
@@ -214,21 +221,25 @@
   background: rgba(12, 22, 26, 0.94);
   border: 1px solid rgba(126, 184, 168, 0.45);
   pointer-events: none;
-  font-size: 1.05rem;
+  font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
+  font-size: 0.85rem;
+  font-weight: 400;
   color: #cfe0d4;
 }
 
 .calm-chart__tip .tip-name {
-  font-family: var(--font-display, "BBH Hegarty", "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--font-body, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif);
+  font-weight: 500;
   color: #f2f7f3;
-  font-size: 1.35rem;
-  line-height: 1.15;
+  font-size: 1rem;
+  line-height: 1.25;
   letter-spacing: 0.02em;
 }
 
 .calm-chart__tip .tip-sub {
   color: #a8bdb2;
-  font-size: 1rem;
+  font-size: 0.8rem;
+  font-weight: 400;
   margin: 0.2rem 0 0.4rem;
 }
 
@@ -236,6 +247,8 @@
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 
 .calm-chart__tip .tip-row.day strong {
@@ -249,22 +262,21 @@
 .calm-chart__tip .tip-metric {
   margin-top: 0.35rem;
   color: #8fa39a;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 400;
   line-height: 1.25;
 }
 
-.calm-chart__tip .tip-row {
-  font-size: 1.08rem;
-}
-
 .calm-chart__tip .tip-row strong {
-  font-size: 1.15rem;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .calm-chart__tip .tip-play {
   margin-top: 0.4rem;
   color: #cfe0d4;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 400;
 }
 
 .calm-chart__tip .tip-play--hint {
@@ -284,14 +296,14 @@
   }
 
   .calm-chart__title {
-    font-size: 1.05rem;
-  }
-
-  .calm-chart__legend {
     font-size: 0.95rem;
   }
 
+  .calm-chart__legend {
+    font-size: 0.75rem;
+  }
+
   .calm-chart__tip .tip-name {
-    font-size: 1.2rem;
+    font-size: 0.95rem;
   }
 }
