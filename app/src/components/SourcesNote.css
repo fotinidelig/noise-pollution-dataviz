@@ -56,7 +56,7 @@
   background: rgba(8, 12, 24, 0.88);
   backdrop-filter: blur(8px);
   text-align: left;
-  max-height: min(40vh, 16rem);
+  max-height: min(52vh, 22rem);
   overflow-y: auto;
 }
 
