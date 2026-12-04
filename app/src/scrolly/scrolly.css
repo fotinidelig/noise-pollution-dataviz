@@ -127,13 +127,12 @@ html {
 
 /* Facts intro: magenta scroll chevron to match fact-box accent */
 .scrolly-step__facts-panel .scrolly-step__next-chevron {
-  border-right-color: var(--accent-magenta, #f500ab);
-  border-bottom-color: var(--accent-magenta, #f500ab);
+  border-color: var(--accent-magenta, #f500ab) transparent transparent transparent;
 }
 
 .scrolly-step__facts-panel .scrolly-step__next:focus-visible .scrolly-step__next-chevron {
-  border-color: var(--accent-magenta-soft, #f56dc0);
-  box-shadow: 0 0 10px rgba(245, 0, 171, 0.45);
+  border-top-color: var(--accent-magenta-soft, #f56dc0);
+  filter: drop-shadow(0 0 8px rgba(245, 0, 171, 0.45));
 }
 
 /* Sound ladder: wide enough for quiet→loud markers + play hits. */
@@ -216,10 +215,12 @@ html {
   outline: none;
 }
 
-.scrolly-step__prev:focus-visible .scrolly-step__prev-chevron,
+.scrolly-step__prev:focus-visible .scrolly-step__prev-chevron {
+  filter: drop-shadow(0 0 8px rgba(77, 212, 230, 0.45));
+}
+
 .scrolly-step__next:focus-visible .scrolly-step__next-chevron {
-  border-color: #4DD4E6;
-  box-shadow: 0 0 10px rgba(77, 212, 230, 0.35);
+  filter: drop-shadow(0 0 8px rgba(77, 212, 230, 0.45));
 }
 
 /* Bob wrapper owns translateY; chevron child keeps CSS rotate intact. */
@@ -229,25 +230,27 @@ html {
   justify-content: center;
 }
 
+/* Filled triangles (2× prior outline chevron size). */
 .scrolly-step__prev-chevron,
 .scrolly-step__next-chevron {
   display: block;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-right: 3px solid #4DD4E6;
-  border-bottom: 3px solid #4DD4E6;
-  opacity: 0.75;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  opacity: 0.85;
   transition: opacity 0.15s ease, border-color 0.15s ease;
 }
 
 .scrolly-step__next-chevron {
-  /* Down chevron — bob lives on .scrolly-step__chevron-bob */
-  transform: rotate(45deg);
+  /* Down — bob lives on .scrolly-step__chevron-bob */
+  border-width: 1.35rem 1.1rem 0 1.1rem;
+  border-color: #4DD4E6 transparent transparent transparent;
 }
 
 .scrolly-step__prev-chevron {
-  /* Up chevron */
-  transform: rotate(-135deg);
+  /* Up */
+  border-width: 0 1.1rem 1.35rem 1.1rem;
+  border-color: transparent transparent #4DD4E6 transparent;
 }
 
 .scrolly-step__prev:hover .scrolly-step__prev-chevron,

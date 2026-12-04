@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import './SourcesNote.css'
 
 /**
- * Bottom-left “data sources” text link. Click toggles a simple popover
+ * Bottom-left “Data Sources” text link. Click toggles a simple popover
  * with citations (collapsed by default).
  */
 export function SourcesNote() {
@@ -105,7 +105,7 @@ export function SourcesNote() {
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        data sources
+        Data Sources
       </button>
     </aside>
   )

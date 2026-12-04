@@ -199,6 +199,7 @@ export function ScrollyApp() {
         onCalmPreviewChange,
         audioMuted,
         onAudioMutedChange: setAudioMuted,
+        onBackToStory: () => setCardHidden(false),
       }
     : null
 

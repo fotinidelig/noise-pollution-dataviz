@@ -388,6 +388,8 @@ export type StoryMapControl = {
   /** Session mute — silence story/explore audio; grain viz stays. */
   audioMuted?: boolean
   onAudioMutedChange?: (muted: boolean) => void
+  /** “Back to story” — reopen the narrative card if it was hidden. */
+  onBackToStory?: () => void
 }
 
 export type { CalmScatterPreview }
@@ -2564,7 +2566,10 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
                 className="noise-mode-tag"
                 aria-pressed={true}
                 aria-label="Back to story"
-                onClick={() => setModeOverride('story')}
+                onClick={() => {
+                  story?.onBackToStory?.()
+                  setModeOverride('story')
+                }}
               >
                 back to story
               </button>
