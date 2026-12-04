@@ -2544,7 +2544,7 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
           transition={titleFade}
         >
           <h1>Do you hear the birds?</h1>
-          <p className="noise-sub">The world might be too noisy to do that.</p>
+          <p className="noise-sub">More than 3 million people in Europe live under constant environmental noise.</p>
         </motion.div>
         {story?.showModeChrome !== false ? (
           <div className="noise-top-right">
