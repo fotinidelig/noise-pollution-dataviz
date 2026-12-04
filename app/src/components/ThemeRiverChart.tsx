@@ -319,7 +319,7 @@ export function ThemeRiverChart({
     <div
       className={`theme-river${collapsed ? ' theme-river--collapsed' : ''}`}
       ref={wrapRef}
-      aria-label={`People ${outcomeShort} by ${source} noise, according to WHO metrics`}
+      aria-label={`People ${outcomeShort} by ${source} noise, according to WHO guidelines`}
     >
       {collapsed ? (
         <button
@@ -338,7 +338,7 @@ export function ThemeRiverChart({
               <span className="theme-river__term theme-river__term--cyan">
                 {outcomeShort}
               </span>{' '}
-              by {source} noise, according to WHO metrics
+              by {source} noise, according to WHO guidelines
             </span>
             <button
               type="button"
