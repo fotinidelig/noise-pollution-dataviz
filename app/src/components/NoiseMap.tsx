@@ -2594,7 +2594,6 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
               ) : null}
             </div>
           )}
-          <SourcesNote story={!explore} />
         </div>
       </header>
 
@@ -2635,6 +2634,7 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
             onSelectCity={onStreamSelectCity}
           />
         ) : null}
+        <SourcesNote />
       </div>
     </section>
   )

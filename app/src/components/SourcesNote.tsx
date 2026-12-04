@@ -1,33 +1,19 @@
 import { useId, useState } from 'react'
 import './SourcesNote.css'
 
-type Props = {
-  /** Match story chrome (magenta) vs explore (cool gray). */
-  story?: boolean
-}
-
 /**
- * Collapsed by default. "Sources" toggle sits on the second row under mute;
- * opens/closes a right-aligned accordion of citations.
+ * Bottom-left “data sources” text link. Click toggles a simple popover
+ * with citations (collapsed by default).
  */
-export function SourcesNote({ story = false }: Props) {
+export function SourcesNote() {
   const [open, setOpen] = useState(false)
   const panelId = useId()
 
   return (
     <aside
-      className={`noise-sources${story ? ' noise-sources--story' : ''}${open ? ' is-open' : ''}`}
+      className={`noise-sources${open ? ' is-open' : ''}`}
       aria-label="Data sources"
     >
-      <button
-        type="button"
-        className="noise-sources__toggle"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-      >
-        Sources
-      </button>
       <div
         id={panelId}
         className="noise-sources__panel"
@@ -112,6 +98,15 @@ export function SourcesNote({ story = false }: Props) {
           </li>
         </ul>
       </div>
+      <button
+        type="button"
+        className="noise-sources__link"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        data sources
+      </button>
     </aside>
   )
 }
