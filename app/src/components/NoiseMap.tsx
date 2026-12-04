@@ -2662,7 +2662,7 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
             onSelectCity={onStreamSelectCity}
           />
         ) : null}
-        <SourcesNote />
+        <SourcesNote calm={calmMode} />
       </div>
     </section>
   )

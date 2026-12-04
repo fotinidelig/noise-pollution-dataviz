@@ -1,17 +1,26 @@
 import { useId, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './SourcesNote.css'
+
+type SourcesNoteProps = {
+  /** Match calm-beat tint when portaled outside `.noise-shell--calm`. */
+  calm?: boolean
+}
 
 /**
  * Bottom-left “Data Sources” text link. Click toggles a simple popover
  * with citations (collapsed by default).
+ *
+ * Portaled to document.body so the open panel stacks above the story
+ * progress rail (which lives outside the map sticky stacking context).
  */
-export function SourcesNote() {
+export function SourcesNote({ calm = false }: SourcesNoteProps) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
 
-  return (
+  return createPortal(
     <aside
-      className={`noise-sources${open ? ' is-open' : ''}`}
+      className={`noise-sources${open ? ' is-open' : ''}${calm ? ' noise-sources--calm' : ''}`}
       aria-label="Data sources"
     >
       <div
@@ -107,6 +116,7 @@ export function SourcesNote() {
       >
         Data Sources
       </button>
-    </aside>
+    </aside>,
+    document.body,
   )
 }

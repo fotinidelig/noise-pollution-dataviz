@@ -1,6 +1,7 @@
 .noise-sources {
-  position: absolute;
-  /* Above map chrome, ThemeRiver, story cards, grain, click waves */
+  /* Fixed + portaled to body so we escape .scrolly-map-sticky (z-index 1)
+     and sit above the story progress rail (z-index 5). */
+  position: fixed;
   z-index: 10050;
   left: clamp(0.75rem, 2vw, 1.25rem);
   bottom: clamp(0.55rem, 1.5vw, 0.9rem);
@@ -106,20 +107,21 @@
   outline: none;
 }
 
-.noise-shell--calm .noise-sources {
+/* Calm tint via prop class — SourcesNote is portaled outside `.noise-shell`. */
+.noise-sources--calm {
   color: #8fa39a;
 }
 
-.noise-shell--calm .noise-sources__link {
+.noise-sources--calm .noise-sources__link {
   color: #8fa39a;
   text-decoration-color: rgba(143, 163, 154, 0.45);
 }
 
-.noise-shell--calm .noise-sources__label {
+.noise-sources--calm .noise-sources__label {
   color: #b7d0c6;
 }
 
-.noise-shell--calm .noise-sources__panel a {
+.noise-sources--calm .noise-sources__panel a {
   color: #9ecfc0;
   text-decoration-color: rgba(158, 207, 192, 0.35);
 }
