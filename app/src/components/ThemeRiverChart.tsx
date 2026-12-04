@@ -55,6 +55,38 @@ const STREAM_COLORS = {
 
 type StreamKey = keyof typeof STREAM_COLORS
 
+/** END country display names → ISO 3166-1 alpha-2 (ThemeRiver x ticks). */
+const COUNTRY_ISO: Record<string, string> = {
+  Austria: 'AT',
+  Belgium: 'BE',
+  Croatia: 'HR',
+  Cyprus: 'CY',
+  'Czech Republic': 'CZ',
+  Denmark: 'DK',
+  Estonia: 'EE',
+  Finland: 'FI',
+  France: 'FR',
+  Germany: 'DE',
+  Ireland: 'IE',
+  Italy: 'IT',
+  Latvia: 'LV',
+  Lithuania: 'LT',
+  Luxembourg: 'LU',
+  Malta: 'MT',
+  Netherlands: 'NL',
+  Norway: 'NO',
+  Poland: 'PL',
+  Portugal: 'PT',
+  Romania: 'RO',
+  Spain: 'ES',
+  Sweden: 'SE',
+  Switzerland: 'CH',
+}
+
+function countryIso(name: string): string {
+  return COUNTRY_ISO[name] ?? name.slice(0, 2).toUpperCase()
+}
+
 /** HA ← Lden ERF; HSD ← Lnight ERF (WHO ENG 2018 / project compute_who_ha_hsd). */
 function streamKeyForMetric(metric: NoiseMetric): StreamKey {
   return metric === 'Lnight' ? 'hsd' : 'ha'
@@ -363,18 +395,15 @@ export function ThemeRiverChart({
                   ) : null}
                   {layout.ticks.map((t, ti) => {
                     const prev = layout.ticks[ti - 1]
-                    if (prev && Math.abs(t.x - prev.x) < 42) return null
-                    const label =
-                      layout.ticks.length > 18 && t.country.length > 10
-                        ? t.country.slice(0, 3).toUpperCase()
-                        : t.country
+                    // Skip only when first-city anchors collide (ISO codes are short).
+                    if (prev && Math.abs(t.x0 - prev.x0) < 14) return null
                     return (
                       <g
                         key={t.country}
-                        transform={`translate(${t.x},${layout.innerH + 11})`}
+                        transform={`translate(${t.x0},${layout.innerH + 11})`}
                       >
-                        <text className="theme-river__tick" textAnchor="middle">
-                          {label}
+                        <text className="theme-river__tick" textAnchor="start">
+                          {countryIso(t.country)}
                         </text>
                       </g>
                     )
