@@ -15,16 +15,14 @@
   display: inline-flex;
   align-items: center;
   margin: 0;
-  padding: 0.35rem 0.7rem;
+  padding: 0.4rem 0.75rem;
   color: #9db0cc;
   border: 1px solid rgba(120, 160, 220, 0.22);
   background: rgba(8, 12, 24, 0.72);
-  font-family: var(--font-header, "VT323", monospace);
-  font-size: 1.1rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  line-height: 1.1;
+  font: inherit;
+  font-size: 1rem;
   cursor: pointer;
   transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
 }
