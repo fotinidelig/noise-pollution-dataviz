@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { scaleLinear, scalePoint } from 'd3-scale'
 import { area as d3Area, curveCatmullRom, stack, stackOffsetSilhouette } from 'd3-shape'
 import type { NoiseMetric, NoiseSource } from '../lib/noiseStyle'
-import { metricLabel } from '../lib/noiseStyle'
 import './ThemeRiverChart.css'
 
 export type StreamCity = {
@@ -123,8 +122,9 @@ export function ThemeRiverChart({
   onSelectCity,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  const chartRef = useRef<HTMLDivElement | null>(null)
   const lastNotifiedId = useRef<string | null>(null)
-  const [size, setSize] = useState({ w: 800, h: 200 })
+  const [size, setSize] = useState({ w: 800, h: 160 })
   const [localHover, setLocalHover] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState(false)
 
@@ -140,20 +140,21 @@ export function ThemeRiverChart({
     return { cities, countryTicks, n: cities.length }
   }, [rawPayload, streamKey])
 
+  // Size the SVG to the chart body only (not the title row) so ticks stay inside.
   useEffect(() => {
-    const el = wrapRef.current
+    const el = chartRef.current
     if (!el || collapsed) return
     const apply = (width: number, height: number) => {
       setSize({
-        w: Math.max(320, width),
-        h: Math.max(120, height),
+        w: Math.max(280, Math.floor(width)),
+        h: Math.max(100, Math.floor(height)),
       })
     }
     const rect = el.getBoundingClientRect()
     apply(rect.width, rect.height)
     const ro = new ResizeObserver((entries) => {
       const r = entries[0]?.contentRect
-      if (!r || r.height < 80) return
+      if (!r || r.width < 40 || r.height < 60) return
       apply(r.width, r.height)
     })
     ro.observe(el)
@@ -162,7 +163,8 @@ export function ThemeRiverChart({
 
   const layout = useMemo(() => {
     if (!payload || payload.cities.length < 2) return null
-    const margin = { top: 18, right: 16, bottom: 28, left: 42 }
+    // Margins keep axis labels + country ticks inside the card.
+    const margin = { top: 10, right: 14, bottom: 34, left: 34 }
     const innerW = Math.max(40, size.w - margin.left - margin.right)
     const innerH = Math.max(40, size.h - margin.top - margin.bottom)
     const cities = payload.cities
@@ -206,7 +208,6 @@ export function ThemeRiverChart({
     }))
 
     const midY = y(0)
-    const yTicks = y.ticks(5)
     const ticks = payload.countryTicks.map((t) => {
       const id0 = cities[t.i0]?.id
       const id1 = cities[t.i1]?.id
@@ -215,7 +216,7 @@ export function ThemeRiverChart({
       return { ...t, x: (x0 + x1) / 2, x0, x1 }
     })
 
-    return { margin, innerW, innerH, x, y, midY, paths, cities, ticks, yTicks }
+    return { margin, innerW, innerH, x, y, midY, paths, cities, ticks }
   }, [payload, size.w, size.h, streamKey])
 
   if (!payload || source === 'industry') {
@@ -277,13 +278,12 @@ export function ThemeRiverChart({
     streamKey === 'hsd' ? 'highly sleep disturbed (HSD)' : 'highly annoyed (HA)'
   const termClass =
     streamKey === 'hsd' ? 'theme-river__term--hsd' : 'theme-river__term--ha'
-  const period = metricLabel(metric)
 
   return (
     <div
       className={`theme-river${collapsed ? ' theme-river--collapsed' : ''}`}
       ref={wrapRef}
-      aria-label={`${outcomeLabel} by ${source} noise (${period})`}
+      aria-label={`${outcomeLabel} by ${source} noise`}
     >
       {collapsed ? (
         <button
@@ -300,9 +300,11 @@ export function ThemeRiverChart({
             <span className="theme-river__title">
               People{' '}
               <span className={`theme-river__term ${termClass}`}>
-                {streamKey === 'hsd' ? 'highly sleep disturbed (HSD)' : 'highly annoyed (HA)'}
+                {streamKey === 'hsd'
+                  ? 'highly sleep disturbed (HSD)'
+                  : 'highly annoyed (HA)'}
               </span>{' '}
-              by {source} noise · {period}
+              by {source} noise
             </span>
             <button
               type="button"
@@ -318,78 +320,84 @@ export function ThemeRiverChart({
               hide
             </button>
           </div>
-          {layout ? (
-            <svg
-              className="theme-river__svg"
-              width={size.w}
-              height={size.h}
-              onMouseMove={onMove}
-              onMouseLeave={onLeave}
-              onClick={onClick}
-              role="img"
-              style={{ cursor: activeCity ? 'pointer' : undefined }}
-            >
-              <g transform={`translate(${layout.margin.left},${layout.margin.top})`}>
-                {layout.yTicks.map((t) => (
-                  <g key={t} transform={`translate(0,${layout.y(t)})`}>
-                    <line
-                      className="theme-river__grid"
-                      x1={0}
-                      x2={layout.innerW}
-                      y1={0}
-                      y2={0}
-                    />
-                    <text className="theme-river__y-tick" x={-8} y={4} textAnchor="end">
-                      {t === 0 ? '0' : formatPeople(Math.abs(t))}
-                    </text>
-                  </g>
-                ))}
-                <line
-                  className="theme-river__baseline"
-                  x1={0}
-                  x2={layout.innerW}
-                  y1={layout.midY}
-                  y2={layout.midY}
-                />
-                {layout.paths.map((p) => (
-                  <path
-                    key={p.key}
-                    className={`theme-river__stream theme-river__stream--${p.key}`}
-                    d={p.d}
-                    fill={STREAM_COLORS[p.key].fill}
-                    stroke={STREAM_COLORS[p.key].stroke}
-                  />
-                ))}
-                {ruleX != null ? (
+          <div className="theme-river__chart" ref={chartRef}>
+            {layout ? (
+              <svg
+                className="theme-river__svg"
+                width={size.w}
+                height={size.h}
+                viewBox={`0 0 ${size.w} ${size.h}`}
+                onMouseMove={onMove}
+                onMouseLeave={onLeave}
+                onClick={onClick}
+                role="img"
+                style={{ cursor: activeCity ? 'pointer' : undefined }}
+              >
+                <g
+                  transform={`translate(${layout.margin.left},${layout.margin.top})`}
+                >
                   <line
-                    className="theme-river__rule"
-                    x1={ruleX}
-                    x2={ruleX}
-                    y1={0}
-                    y2={layout.innerH}
+                    className="theme-river__baseline"
+                    x1={0}
+                    x2={layout.innerW}
+                    y1={layout.midY}
+                    y2={layout.midY}
                   />
-                ) : null}
-                {layout.ticks.map((t, ti) => {
-                  const prev = layout.ticks[ti - 1]
-                  if (prev && Math.abs(t.x - prev.x) < 42) return null
-                  const label =
-                    layout.ticks.length > 18 && t.country.length > 10
-                      ? t.country.slice(0, 3).toUpperCase()
-                      : t.country
-                  return (
-                    <g
-                      key={t.country}
-                      transform={`translate(${t.x},${layout.innerH + 12})`}
-                    >
-                      <text className="theme-river__tick" textAnchor="middle">
-                        {label}
-                      </text>
-                    </g>
-                  )
-                })}
-              </g>
-            </svg>
-          ) : null}
+                  {layout.paths.map((p) => (
+                    <path
+                      key={p.key}
+                      className={`theme-river__stream theme-river__stream--${p.key}`}
+                      d={p.d}
+                      fill={STREAM_COLORS[p.key].fill}
+                      stroke={STREAM_COLORS[p.key].stroke}
+                    />
+                  ))}
+                  {ruleX != null ? (
+                    <line
+                      className="theme-river__rule"
+                      x1={ruleX}
+                      x2={ruleX}
+                      y1={0}
+                      y2={layout.innerH}
+                    />
+                  ) : null}
+                  {layout.ticks.map((t, ti) => {
+                    const prev = layout.ticks[ti - 1]
+                    if (prev && Math.abs(t.x - prev.x) < 42) return null
+                    const label =
+                      layout.ticks.length > 18 && t.country.length > 10
+                        ? t.country.slice(0, 3).toUpperCase()
+                        : t.country
+                    return (
+                      <g
+                        key={t.country}
+                        transform={`translate(${t.x},${layout.innerH + 11})`}
+                      >
+                        <text className="theme-river__tick" textAnchor="middle">
+                          {label}
+                        </text>
+                      </g>
+                    )
+                  })}
+                  <text
+                    className="theme-river__axis-label theme-river__axis-label--y"
+                    transform={`translate(${-22},${layout.innerH / 2}) rotate(-90)`}
+                    textAnchor="middle"
+                  >
+                    number of people
+                  </text>
+                  <text
+                    className="theme-river__axis-label theme-river__axis-label--x"
+                    x={layout.innerW / 2}
+                    y={layout.innerH + 26}
+                    textAnchor="middle"
+                  >
+                    city
+                  </text>
+                </g>
+              </svg>
+            ) : null}
+          </div>
           {activeCity ? (
             <div
               className="theme-river__tip"
