@@ -32,10 +32,10 @@ import './scrolly.css'
 const STORY_URL = `${import.meta.env.BASE_URL || '/'}data/scrolly_story_v1.json`
 
 /**
- * Hide on each story card only fades the narrative box away. Map camera, zoom,
- * and Explore lock stay on the current beat. The active progress-rail stop keeps
- * its strong highlight so users know where they are; clicking that rail title
- * shows the card again (same beat; no jump to Explore).
+ * Hide fades the narrative box and switches to exploration mode (same as
+ * “explore the map”). Map camera stays on the current beat until the user
+ * pans/zooms. The active progress-rail stop keeps its highlight; clicking that
+ * rail title (or “back to story”) shows the card again on the same beat.
  *
  * Hong Kong / Seoul overlays unlock when first visited and stay visible for the
  * rest of the story (including Explore) so scrolling back still shows the data.
@@ -44,6 +44,8 @@ export function ScrollyApp() {
   const [metrics, setMetrics] = useState<StoryMetrics | null>(null)
   const [activeId, setActiveId] = useState<StoryStepId>('hero')
   const [cardHidden, setCardHidden] = useState(false)
+  /** Bump to force NoiseMap into exploration mode (Hide → explore). */
+  const [exploreRequestToken, setExploreRequestToken] = useState(0)
   const [unlocked, setUnlocked] = useState({ hongkong: false, seoul: false })
   const [playingSound, setPlayingSound] = useState<SoundAnchor | null>(null)
   const [dbPreview, setDbPreview] = useState<DbPreview | null>(null)
@@ -200,6 +202,7 @@ export function ScrollyApp() {
         audioMuted,
         onAudioMutedChange: setAudioMuted,
         onBackToStory: () => setCardHidden(false),
+        exploreRequestToken,
       }
     : null
 
@@ -223,6 +226,8 @@ export function ScrollyApp() {
 
   const hideCard = () => {
     setCardHidden(true)
+    // Same as “explore the map” — unlock exploration, don’t only fade the card.
+    setExploreRequestToken((n) => n + 1)
   }
 
   // Facts: always-on grain at 75 dB (no DbPlay). Yield if a body DbPlay preview

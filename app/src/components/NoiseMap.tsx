@@ -390,6 +390,11 @@ export type StoryMapControl = {
   onAudioMutedChange?: (muted: boolean) => void
   /** “Back to story” — reopen the narrative card if it was hidden. */
   onBackToStory?: () => void
+  /**
+   * Bumped when Hide (or anything) should force exploration mode —
+   * same as clicking “explore the map”.
+   */
+  exploreRequestToken?: number
 }
 
 export type { CalmScatterPreview }
@@ -486,6 +491,12 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
   useEffect(() => {
     setModeOverride('auto')
   }, [story?.stepId])
+
+  // Hide (and similar) request exploration — same as “explore the map”.
+  useEffect(() => {
+    if (!story?.exploreRequestToken) return
+    setModeOverride('explore')
+  }, [story?.exploreRequestToken])
 
   // Standalone map = explore; scrolly beats lock until Explore (or label toggle).
   const beatExplore = !story || Boolean(story.explore)
