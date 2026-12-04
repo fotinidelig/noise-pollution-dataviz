@@ -62,8 +62,17 @@
 }
 
 .noise-brand,
-.noise-controls {
+.noise-controls,
+.noise-top-right {
   pointer-events: auto;
+}
+
+.noise-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  max-width: min(42rem, 100%);
 }
 
 /* Hidden through story beats; enter/exit via motion/react (titleFade). */

@@ -38,6 +38,7 @@ import {
   calmPlacesToGeoJSON,
   type CalmSpacesData,
 } from '../lib/calmSpaces'
+import { SourcesNote } from './SourcesNote'
 import './NoiseMap.css'
 
 const CITIES_SOURCE = 'aggl-cities'
@@ -2525,73 +2526,76 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
           <h1>Do you hear the birds?</h1>
           <p className="noise-sub">The world might be too noisy to do that.</p>
         </motion.div>
-        {explore ? (
-          <div className="noise-controls" role="group" aria-label="Noise layer controls">
-            <div className="seg" role="radiogroup" aria-label="Source">
-              {SOURCES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={source === s.id ? 'active' : ''}
-                  aria-pressed={source === s.id}
-                  onClick={() => setSource(s.id)}
-                >
-                  {s.label}
-                </button>
-              ))}
+        <div className="noise-top-right">
+          {explore ? (
+            <div className="noise-controls" role="group" aria-label="Noise layer controls">
+              <div className="seg" role="radiogroup" aria-label="Source">
+                {SOURCES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={source === s.id ? 'active' : ''}
+                    aria-pressed={source === s.id}
+                    onClick={() => setSource(s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <div
+                className="seg metric"
+                role="radiogroup"
+                aria-label="Noise period"
+              >
+                {METRICS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={metric === m.id ? 'active' : ''}
+                    aria-pressed={metric === m.id}
+                    onClick={() => setMetric(m.id)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="noise-mode-tag"
+                aria-pressed={true}
+                aria-label="Back to story"
+                onClick={() => setModeOverride('story')}
+              >
+                back to story
+              </button>
+              {story?.onAudioMutedChange ? (
+                <AudioMuteToggle
+                  muted={Boolean(story.audioMuted)}
+                  onChange={story.onAudioMutedChange}
+                />
+              ) : null}
             </div>
-            <div
-              className="seg metric"
-              role="radiogroup"
-              aria-label="Noise period"
-            >
-              {METRICS.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={metric === m.id ? 'active' : ''}
-                  aria-pressed={metric === m.id}
-                  onClick={() => setMetric(m.id)}
-                >
-                  {m.label}
-                </button>
-              ))}
+          ) : (
+            <div className="noise-controls noise-controls--story">
+              <button
+                type="button"
+                className="noise-mode-tag noise-mode-tag--story"
+                aria-pressed={false}
+                aria-label="Explore the map"
+                onClick={() => setModeOverride('explore')}
+              >
+                explore the map
+              </button>
+              {story?.onAudioMutedChange ? (
+                <AudioMuteToggle
+                  muted={Boolean(story.audioMuted)}
+                  onChange={story.onAudioMutedChange}
+                />
+              ) : null}
             </div>
-            <button
-              type="button"
-              className="noise-mode-tag"
-              aria-pressed={true}
-              aria-label="Switch to story mode"
-              onClick={() => setModeOverride('story')}
-            >
-              exploration mode
-            </button>
-            {story?.onAudioMutedChange ? (
-              <AudioMuteToggle
-                muted={Boolean(story.audioMuted)}
-                onChange={story.onAudioMutedChange}
-              />
-            ) : null}
-          </div>
-        ) : (
-          <div className="noise-controls noise-controls--story">
-            <button
-              type="button"
-              className="noise-mode-tag noise-mode-tag--story"
-              aria-pressed={false}
-              aria-label="Switch to exploration mode"
-              onClick={() => setModeOverride('explore')}
-            >
-              Story mode
-            </button>
-            {story?.onAudioMutedChange ? (
-              <AudioMuteToggle
-                muted={Boolean(story.audioMuted)}
-                onChange={story.onAudioMutedChange}
-              />
-            ) : null}
-          </div>
-        )}
+          )}
+          <SourcesNote />
+        </div>
       </header>
 
       <div className="noise-canvas-wrap">
@@ -2625,6 +2629,7 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
           <ThemeRiverChart
             data={streamData}
             source={source}
+            metric={metric}
             focusId={focusId}
             onHoverCity={onStreamHoverCity}
             onSelectCity={onStreamSelectCity}

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { scaleLinear, scalePoint } from 'd3-scale'
 import { area as d3Area, curveCatmullRom, stack, stackOffsetSilhouette } from 'd3-shape'
-import type { NoiseSource } from '../lib/noiseStyle'
+import type { NoiseMetric, NoiseSource } from '../lib/noiseStyle'
+import { metricLabel } from '../lib/noiseStyle'
 import './ThemeRiverChart.css'
 
 export type StreamCity = {
@@ -36,6 +37,11 @@ export type StreamData = {
 type Props = {
   data: StreamData | null
   source: NoiseSource
+  /**
+   * Day/night toggle: WHO %HA uses Lden bands; %HSD uses Lnight bands.
+   * Chart shows the matching outcome only.
+   */
+  metric: NoiseMetric
   /** Live hover / pin from map or this chart */
   focusId: string | null
   onHoverCity: (id: string | null) => void
@@ -43,12 +49,16 @@ type Props = {
   onSelectCity?: (id: string) => void
 }
 
-const STREAM_KEYS = ['ha', 'hsd'] as const
-type StreamKey = (typeof STREAM_KEYS)[number]
-
-const STREAM_COLORS: Record<StreamKey, { fill: string; stroke: string }> = {
+const STREAM_COLORS = {
   ha: { fill: 'rgba(245, 0, 171, 0.55)', stroke: '#F500AB' },
   hsd: { fill: 'rgba(0, 184, 204, 0.5)', stroke: '#00B8CC' },
+} as const
+
+type StreamKey = keyof typeof STREAM_COLORS
+
+/** HA ← Lden ERF; HSD ← Lnight ERF (WHO ENG 2018 / project compute_who_ha_hsd). */
+function streamKeyForMetric(metric: NoiseMetric): StreamKey {
+  return metric === 'Lnight' ? 'hsd' : 'ha'
 }
 
 function formatPeople(n: number): string {
@@ -60,9 +70,54 @@ function formatPeople(n: number): string {
 
 type StackRow = { i: number; ha: number; hsd: number }
 
+function valueFor(city: StreamCity, key: StreamKey): number {
+  return key === 'hsd' ? city.hsd : city.ha
+}
+
+/** Keep country blocks; re-order cities within each country by active outcome. */
+function orderCitiesForStream(
+  cities: StreamCity[],
+  key: StreamKey,
+): { cities: StreamCity[]; countryTicks: CountryTick[] } {
+  if (cities.length === 0) return { cities: [], countryTicks: [] }
+
+  const countryOrder: string[] = []
+  const byCountry = new Map<string, StreamCity[]>()
+  for (const c of cities) {
+    if (!byCountry.has(c.country)) {
+      byCountry.set(c.country, [])
+      countryOrder.push(c.country)
+    }
+    byCountry.get(c.country)!.push(c)
+  }
+
+  const ordered: StreamCity[] = []
+  const ticks: CountryTick[] = []
+  for (const country of countryOrder) {
+    const group = [...(byCountry.get(country) ?? [])].sort(
+      (a, b) =>
+        valueFor(b, key) - valueFor(a, key) ||
+        a.agglomeration.localeCompare(b.agglomeration),
+    )
+    const i0 = ordered.length
+    ordered.push(...group)
+    const i1 = ordered.length - 1
+    const score = group.reduce((s, c) => s + c.highest_band_score, 0)
+    ticks.push({
+      country,
+      i0,
+      i1,
+      mid: (i0 + i1) / 2,
+      score,
+    })
+  }
+  return { cities: ordered, countryTicks: ticks }
+}
+
 export function ThemeRiverChart({
   data,
   source,
+  metric,
   focusId,
   onHoverCity,
   onSelectCity,
@@ -73,7 +128,17 @@ export function ThemeRiverChart({
   const [localHover, setLocalHover] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState(false)
 
-  const payload = data?.bySource?.[source] ?? null
+  const streamKey = streamKeyForMetric(metric)
+  const rawPayload = data?.bySource?.[source] ?? null
+
+  const payload = useMemo(() => {
+    if (!rawPayload) return null
+    const { cities, countryTicks } = orderCitiesForStream(
+      rawPayload.cities,
+      streamKey,
+    )
+    return { cities, countryTicks, n: cities.length }
+  }, [rawPayload, streamKey])
 
   useEffect(() => {
     const el = wrapRef.current
@@ -102,16 +167,17 @@ export function ThemeRiverChart({
     const innerH = Math.max(40, size.h - margin.top - margin.bottom)
     const cities = payload.cities
     const ids = cities.map((c) => c.id)
+    const keys: StreamKey[] = [streamKey]
 
     const x = scalePoint<string>().domain(ids).range([0, innerW]).padding(0.02)
     const rows: StackRow[] = cities.map((c, i) => ({
       i,
-      ha: c.ha,
-      hsd: c.hsd,
+      ha: streamKey === 'ha' ? c.ha : 0,
+      hsd: streamKey === 'hsd' ? c.hsd : 0,
     }))
 
     const series = stack<StackRow>()
-      .keys([...STREAM_KEYS])
+      .keys(keys)
       .offset(stackOffsetSilhouette)(rows)
 
     let yMin = Infinity
@@ -150,7 +216,7 @@ export function ThemeRiverChart({
     })
 
     return { margin, innerW, innerH, x, y, midY, paths, cities, ticks, yTicks }
-  }, [payload, size.w, size.h])
+  }, [payload, size.w, size.h, streamKey])
 
   if (!payload || source === 'industry') {
     return (
@@ -207,11 +273,17 @@ export function ThemeRiverChart({
     onSelectCity(activeCity.id)
   }
 
+  const outcomeLabel =
+    streamKey === 'hsd' ? 'highly sleep disturbed (HSD)' : 'highly annoyed (HA)'
+  const termClass =
+    streamKey === 'hsd' ? 'theme-river__term--hsd' : 'theme-river__term--ha'
+  const period = metricLabel(metric)
+
   return (
     <div
       className={`theme-river${collapsed ? ' theme-river--collapsed' : ''}`}
       ref={wrapRef}
-      aria-label="Highly annoyed (HA) and highly sleep disturbed (HSD) ThemeRiver"
+      aria-label={`${outcomeLabel} by ${source} noise (${period})`}
     >
       {collapsed ? (
         <button
@@ -226,11 +298,11 @@ export function ThemeRiverChart({
         <>
           <div className="theme-river__head">
             <span className="theme-river__title">
-              People highly annoyed (
-              <span className="theme-river__term theme-river__term--ha">HA</span>) /
-              highly sleep disturbed (
-              <span className="theme-river__term theme-river__term--hsd">HSD</span>) by{' '}
-              {source} noise
+              People{' '}
+              <span className={`theme-river__term ${termClass}`}>
+                {streamKey === 'hsd' ? 'highly sleep disturbed (HSD)' : 'highly annoyed (HA)'}
+              </span>{' '}
+              by {source} noise · {period}
             </span>
             <button
               type="button"
@@ -328,12 +400,15 @@ export function ThemeRiverChart({
             >
               <div className="tip-name">{activeCity.agglomeration}</div>
               <div className="tip-sub">{activeCity.country}</div>
-              <div className="tip-row ha">
-                HA <strong>{formatPeople(activeCity.ha)}</strong>
-              </div>
-              <div className="tip-row hsd">
-                HSD <strong>{formatPeople(activeCity.hsd)}</strong>
-              </div>
+              {streamKey === 'ha' ? (
+                <div className="tip-row ha">
+                  HA <strong>{formatPeople(activeCity.ha)}</strong>
+                </div>
+              ) : (
+                <div className="tip-row hsd">
+                  HSD <strong>{formatPeople(activeCity.hsd)}</strong>
+                </div>
+              )}
             </div>
           ) : null}
         </>
