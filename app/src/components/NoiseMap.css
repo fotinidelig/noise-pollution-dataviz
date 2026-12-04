@@ -63,6 +63,7 @@
 
 .noise-brand,
 .noise-controls,
+.noise-mode-row,
 .noise-top-right {
   pointer-events: auto;
 }
@@ -71,7 +72,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0;
+  gap: 0.55rem;
   max-width: min(42rem, 100%);
 }
 
@@ -109,6 +110,16 @@
 .noise-controls {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+/* Mode + mute stay right-aligned under filters (not left-wrapped with segs). */
+.noise-mode-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 0.55rem;
 }
 
@@ -171,13 +182,13 @@
   outline: none;
 }
 
-.noise-controls--story .noise-mute-btn {
+.noise-mode-row--story .noise-mute-btn {
   color: #F56DC0;
   border-color: #F56DC0;
 }
 
-.noise-controls--story .noise-mute-btn:hover,
-.noise-controls--story .noise-mute-btn:focus-visible {
+.noise-mode-row--story .noise-mute-btn:hover,
+.noise-mode-row--story .noise-mute-btn:focus-visible {
   color: #ff9ada;
   border-color: #ff9ada;
 }

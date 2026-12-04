@@ -2580,6 +2580,12 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
                     </button>
                   ))}
                 </div>
+              </div>
+            ) : null}
+            <div
+              className={`noise-mode-row${explore ? '' : ' noise-mode-row--story'}`}
+            >
+              {explore ? (
                 <button
                   type="button"
                   className="noise-mode-tag"
@@ -2592,15 +2598,7 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
                 >
                   back to story
                 </button>
-                {story?.onAudioMutedChange ? (
-                  <AudioMuteToggle
-                    muted={Boolean(story.audioMuted)}
-                    onChange={story.onAudioMutedChange}
-                  />
-                ) : null}
-              </div>
-            ) : (
-              <div className="noise-controls noise-controls--story">
+              ) : (
                 <button
                   type="button"
                   className="noise-mode-tag noise-mode-tag--story"
@@ -2613,14 +2611,14 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
                 >
                   explore the map
                 </button>
-                {story?.onAudioMutedChange ? (
-                  <AudioMuteToggle
-                    muted={Boolean(story.audioMuted)}
-                    onChange={story.onAudioMutedChange}
-                  />
-                ) : null}
-              </div>
-            )}
+              )}
+              {story?.onAudioMutedChange ? (
+                <AudioMuteToggle
+                  muted={Boolean(story.audioMuted)}
+                  onChange={story.onAudioMutedChange}
+                />
+              ) : null}
+            </div>
           </div>
         ) : null}
       </header>
