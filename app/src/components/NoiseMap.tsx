@@ -2594,7 +2594,7 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
               ) : null}
             </div>
           )}
-          <SourcesNote />
+          <SourcesNote story={!explore} />
         </div>
       </header>
 

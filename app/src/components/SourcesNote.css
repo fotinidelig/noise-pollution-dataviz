@@ -1,21 +1,76 @@
 .noise-sources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   max-width: min(28rem, 92vw);
-  margin: 0.45rem 0 0;
+  margin: 0.4rem 0 0;
   padding: 0;
   text-align: right;
   pointer-events: auto;
   color: #8ea2c0;
 }
 
-.noise-sources__title {
-  margin: 0 0 0.28rem;
+.noise-sources__toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  color: #9db0cc;
+  border: 1px solid rgba(120, 160, 220, 0.22);
+  background: rgba(8, 12, 24, 0.72);
   font-family: var(--font-header, "VT323", monospace);
+  font-size: 1.1rem;
   font-weight: 400;
-  font-size: 1.15rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c5d3ea;
   line-height: 1.1;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.noise-sources__toggle:hover,
+.noise-sources__toggle:focus-visible {
+  color: #e8f0ff;
+  border-color: rgba(120, 160, 220, 0.45);
+  outline: none;
+}
+
+.noise-sources.is-open .noise-sources__toggle {
+  color: #e8f0ff;
+  border-color: rgba(0, 184, 204, 0.45);
+  background: rgba(0, 184, 204, 0.08);
+}
+
+.noise-sources--story .noise-sources__toggle {
+  color: #f56dc0;
+  border-color: #f56dc0;
+}
+
+.noise-sources--story .noise-sources__toggle:hover,
+.noise-sources--story .noise-sources__toggle:focus-visible {
+  color: #ff9ada;
+  border-color: #ff9ada;
+}
+
+.noise-sources--story.is-open .noise-sources__toggle {
+  color: #ff9ada;
+  border-color: #ff9ada;
+  background: rgba(245, 109, 192, 0.1);
+}
+
+.noise-sources__panel {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgba(120, 160, 220, 0.22);
+  background: rgba(8, 12, 24, 0.82);
+  backdrop-filter: blur(8px);
+  text-align: right;
+}
+
+.noise-sources__panel[hidden] {
+  display: none;
 }
 
 .noise-sources__list {
@@ -65,8 +120,9 @@
   color: #8fa39a;
 }
 
-.noise-shell--calm .noise-sources__title {
-  color: #c5ddd4;
+.noise-shell--calm .noise-sources__toggle {
+  color: #8fa39a;
+  border-color: rgba(126, 184, 168, 0.35);
 }
 
 .noise-shell--calm .noise-sources__label {
@@ -81,6 +137,11 @@
 @media (max-width: 720px) {
   .noise-sources {
     max-width: 100%;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .noise-sources__panel {
     text-align: left;
   }
 }
