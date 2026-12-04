@@ -1,6 +1,7 @@
 .noise-sources {
   position: absolute;
-  z-index: 5;
+  /* Above map chrome, ThemeRiver, story cards, grain, click waves */
+  z-index: 10050;
   left: clamp(0.75rem, 2vw, 1.25rem);
   bottom: clamp(0.55rem, 1.5vw, 0.9rem);
   display: flex;

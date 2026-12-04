@@ -118,12 +118,7 @@
   font-weight: 400;
 }
 
-.theme-river__term--ha {
-  color: #F56DC0;
-  text-shadow: 0 0 10px rgba(245, 0, 171, 0.45);
-}
-
-.theme-river__term--hsd {
+.theme-river__term--cyan {
   color: #4DD4E6;
   text-shadow: 0 0 10px rgba(0, 184, 204, 0.45);
 }
@@ -157,10 +152,7 @@
   transition: opacity 120ms ease;
 }
 
-.theme-river__stream--ha {
-  filter: drop-shadow(0 0 6px rgba(245, 0, 171, 0.25));
-}
-
+.theme-river__stream--ha,
 .theme-river__stream--hsd {
   filter: drop-shadow(0 0 6px rgba(0, 184, 204, 0.25));
 }
@@ -222,11 +214,7 @@
   gap: 0.75rem;
 }
 
-.theme-river__tip .tip-row.ha strong {
-  color: #F56DC0;
-}
-
-.theme-river__tip .tip-row.hsd strong {
+.theme-river__tip .tip-row--cyan strong {
   color: #4DD4E6;
 }
 

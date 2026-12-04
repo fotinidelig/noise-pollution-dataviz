@@ -48,9 +48,15 @@ type Props = {
   onSelectCity?: (id: string) => void
 }
 
+/** Always cyan — same accent for HA (Lden) and HSD (Lnight). */
+const STREAM_CYAN = {
+  fill: 'rgba(0, 184, 204, 0.5)',
+  stroke: '#00B8CC',
+} as const
+
 const STREAM_COLORS = {
-  ha: { fill: 'rgba(245, 0, 171, 0.55)', stroke: '#F500AB' },
-  hsd: { fill: 'rgba(0, 184, 204, 0.5)', stroke: '#00B8CC' },
+  ha: STREAM_CYAN,
+  hsd: STREAM_CYAN,
 } as const
 
 type StreamKey = keyof typeof STREAM_COLORS
@@ -306,16 +312,14 @@ export function ThemeRiverChart({
     onSelectCity(activeCity.id)
   }
 
-  const outcomeLabel =
+  const outcomeShort =
     streamKey === 'hsd' ? 'highly sleep disturbed (HSD)' : 'highly annoyed (HA)'
-  const termClass =
-    streamKey === 'hsd' ? 'theme-river__term--hsd' : 'theme-river__term--ha'
 
   return (
     <div
       className={`theme-river${collapsed ? ' theme-river--collapsed' : ''}`}
       ref={wrapRef}
-      aria-label={`${outcomeLabel} by ${source} noise`}
+      aria-label={`People ${outcomeShort} by ${source} noise, according to WHO metrics`}
     >
       {collapsed ? (
         <button
@@ -331,12 +335,10 @@ export function ThemeRiverChart({
           <div className="theme-river__head">
             <span className="theme-river__title">
               People{' '}
-              <span className={`theme-river__term ${termClass}`}>
-                {streamKey === 'hsd'
-                  ? 'highly sleep disturbed (HSD)'
-                  : 'highly annoyed (HA)'}
+              <span className="theme-river__term theme-river__term--cyan">
+                {outcomeShort}
               </span>{' '}
-              by {source} noise
+              by {source} noise, according to WHO metrics
             </span>
             <button
               type="button"
@@ -438,11 +440,11 @@ export function ThemeRiverChart({
               <div className="tip-name">{activeCity.agglomeration}</div>
               <div className="tip-sub">{activeCity.country}</div>
               {streamKey === 'ha' ? (
-                <div className="tip-row ha">
+                <div className="tip-row tip-row--cyan">
                   HA <strong>{formatPeople(activeCity.ha)}</strong>
                 </div>
               ) : (
-                <div className="tip-row hsd">
+                <div className="tip-row tip-row--cyan">
                   HSD <strong>{formatPeople(activeCity.hsd)}</strong>
                 </div>
               )}
