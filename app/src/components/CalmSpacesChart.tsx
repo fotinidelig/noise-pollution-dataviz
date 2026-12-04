@@ -290,10 +290,11 @@ export function CalmSpacesChart({
 
   const overPoint = Boolean(hoverPointId)
   const overPlaying = Boolean(hoverPointId && hoverPointId === playingId)
+  const samplePlaying = Boolean(playingId)
 
   return (
     <div
-      className="calm-chart"
+      className={`calm-chart${samplePlaying ? ' is-sample-playing' : ''}`}
       ref={wrapRef}
       aria-label="Calm spaces scatter — day and night levels by place"
     >
@@ -326,7 +327,7 @@ export function CalmSpacesChart({
       </div>
       <div className="calm-chart__plot" ref={plotRef}>
         <svg
-          className={`calm-chart__svg${overPoint ? ' is-over-dot' : ''}${overPlaying ? ' is-playing-dot' : ''}`}
+          className={`calm-chart__svg${samplePlaying ? ' is-sample-playing' : ''}${overPoint && !samplePlaying ? ' is-over-dot' : ''}${overPlaying ? ' is-playing-dot' : ''}`}
           width={size.w}
           height={size.h}
           onMouseMove={onMove}
@@ -337,7 +338,15 @@ export function CalmSpacesChart({
             const px = ev.clientX - rect.left - layout.margin.left
             const py = ev.clientY - rect.top - layout.margin.top
             const hit = nearestPoint(px, py)
-            if (!hit) return
+            if (!hit) {
+              // Empty chart click while a nature clip plays → pause (document listener skips this svg).
+              if (samplePlaying) {
+                ev.preventDefault()
+                ev.stopPropagation()
+                hardStop()
+              }
+              return
+            }
             ev.preventDefault()
             ev.stopPropagation()
             togglePoint(hit.point)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   NoiseMap,
@@ -295,6 +295,39 @@ export function ScrollyApp() {
       setCalmHaltToken((n) => n + 1)
     }
   }
+
+  const samplePlaying = Boolean(playingSound || dbPreview || calmPreview)
+
+  /** Hard-stop every sample source (SoundScale / DbPlay / calm nature). */
+  const stopAllSamples = useCallback(() => {
+    setPlayingSound(null)
+    setDbPreview(null)
+    setCalmPreview(null)
+    setSoundHaltToken((n) => n + 1)
+    setCalmHaltToken((n) => n + 1)
+  }, [])
+
+  // Pause cursor everywhere + click-anywhere stops while a sample is playing.
+  // Play hotspots keep their own toggle (excluded); empty calm chart clicks stop locally.
+  useEffect(() => {
+    const root = document.documentElement
+    if (!samplePlaying) {
+      root.classList.remove('is-sample-playing')
+      return
+    }
+    root.classList.add('is-sample-playing')
+    const onClick = (e: MouseEvent) => {
+      const t = e.target
+      if (!(t instanceof Element)) return
+      if (t.closest('.db-play, .sound-scale__mark, .calm-chart__svg')) return
+      stopAllSamples()
+    }
+    document.addEventListener('click', onClick)
+    return () => {
+      document.removeEventListener('click', onClick)
+      root.classList.remove('is-sample-playing')
+    }
+  }, [samplePlaying, stopAllSamples])
 
   // PLAY whenever a beat control is on screen and the card is not Hidden.
   // Do not require activeId (embed IO can leave it wrong); Facts has no DbPlay.

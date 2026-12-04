@@ -267,7 +267,10 @@ export function SoundScale({
             type="button"
             role="listitem"
             className={`sound-scale__mark${a.highlight ? ' is-highlight' : ''}${playingId === a.id ? ' is-playing' : ''}`}
-            onClick={() => void play(a)}
+            onClick={(e) => {
+              e.stopPropagation()
+              void play(a)
+            }}
             aria-pressed={playingId === a.id}
             aria-label={`Play ${a.label}, about ${a.db} decibels`}
             title="Click to play sample"
