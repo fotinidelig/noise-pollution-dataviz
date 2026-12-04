@@ -390,11 +390,18 @@ export type StoryMapControl = {
   onAudioMutedChange?: (muted: boolean) => void
   /** “Back to story” — reopen the narrative card if it was hidden. */
   onBackToStory?: () => void
+  /** Hide the current story card (e.g. “explore the map”). */
+  onHideStoryCard?: () => void
   /**
    * Bumped when Hide (or anything) should force exploration mode —
    * same as clicking “explore the map”.
    */
   exploreRequestToken?: number
+  /**
+   * After the user leaves Facts, show mode/mute chrome.
+   * Hidden on the Facts intro beat until they advance.
+   */
+  showModeChrome?: boolean
 }
 
 export type { CalmScatterPreview }
@@ -2539,78 +2546,83 @@ export function NoiseMap({ story = null }: NoiseMapProps) {
           <h1>Do you hear the birds?</h1>
           <p className="noise-sub">The world might be too noisy to do that.</p>
         </motion.div>
-        <div className="noise-top-right">
-          {explore ? (
-            <div className="noise-controls" role="group" aria-label="Noise layer controls">
-              <div className="seg" role="radiogroup" aria-label="Source">
-                {SOURCES.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={source === s.id ? 'active' : ''}
-                    aria-pressed={source === s.id}
-                    onClick={() => setSource(s.id)}
-                  >
-                    {s.label}
-                  </button>
-                ))}
+        {story?.showModeChrome !== false ? (
+          <div className="noise-top-right">
+            {explore ? (
+              <div className="noise-controls" role="group" aria-label="Noise layer controls">
+                <div className="seg" role="radiogroup" aria-label="Source">
+                  {SOURCES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={source === s.id ? 'active' : ''}
+                      aria-pressed={source === s.id}
+                      onClick={() => setSource(s.id)}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="seg metric"
+                  role="radiogroup"
+                  aria-label="Noise period"
+                >
+                  {METRICS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={metric === m.id ? 'active' : ''}
+                      aria-pressed={metric === m.id}
+                      onClick={() => setMetric(m.id)}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="noise-mode-tag"
+                  aria-pressed={true}
+                  aria-label="Back to story"
+                  onClick={() => {
+                    story?.onBackToStory?.()
+                    setModeOverride('story')
+                  }}
+                >
+                  back to story
+                </button>
+                {story?.onAudioMutedChange ? (
+                  <AudioMuteToggle
+                    muted={Boolean(story.audioMuted)}
+                    onChange={story.onAudioMutedChange}
+                  />
+                ) : null}
               </div>
-              <div
-                className="seg metric"
-                role="radiogroup"
-                aria-label="Noise period"
-              >
-                {METRICS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={metric === m.id ? 'active' : ''}
-                    aria-pressed={metric === m.id}
-                    onClick={() => setMetric(m.id)}
-                  >
-                    {m.label}
-                  </button>
-                ))}
+            ) : (
+              <div className="noise-controls noise-controls--story">
+                <button
+                  type="button"
+                  className="noise-mode-tag noise-mode-tag--story"
+                  aria-pressed={false}
+                  aria-label="Explore the map"
+                  onClick={() => {
+                    story?.onHideStoryCard?.()
+                    setModeOverride('explore')
+                  }}
+                >
+                  explore the map
+                </button>
+                {story?.onAudioMutedChange ? (
+                  <AudioMuteToggle
+                    muted={Boolean(story.audioMuted)}
+                    onChange={story.onAudioMutedChange}
+                  />
+                ) : null}
               </div>
-              <button
-                type="button"
-                className="noise-mode-tag"
-                aria-pressed={true}
-                aria-label="Back to story"
-                onClick={() => {
-                  story?.onBackToStory?.()
-                  setModeOverride('story')
-                }}
-              >
-                back to story
-              </button>
-              {story?.onAudioMutedChange ? (
-                <AudioMuteToggle
-                  muted={Boolean(story.audioMuted)}
-                  onChange={story.onAudioMutedChange}
-                />
-              ) : null}
-            </div>
-          ) : (
-            <div className="noise-controls noise-controls--story">
-              <button
-                type="button"
-                className="noise-mode-tag noise-mode-tag--story"
-                aria-pressed={false}
-                aria-label="Explore the map"
-                onClick={() => setModeOverride('explore')}
-              >
-                explore the map
-              </button>
-              {story?.onAudioMutedChange ? (
-                <AudioMuteToggle
-                  muted={Boolean(story.audioMuted)}
-                  onChange={story.onAudioMutedChange}
-                />
-              ) : null}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        ) : null}
       </header>
 
       <div className="noise-canvas-wrap">

@@ -44,6 +44,8 @@ export function ScrollyApp() {
   const [metrics, setMetrics] = useState<StoryMetrics | null>(null)
   const [activeId, setActiveId] = useState<StoryStepId>('hero')
   const [cardHidden, setCardHidden] = useState(false)
+  /** After leaving Facts once — unlock mode/mute + story next/prev chrome. */
+  const [pastFacts, setPastFacts] = useState(false)
   /** Bump to force NoiseMap into exploration mode (Hide → explore). */
   const [exploreRequestToken, setExploreRequestToken] = useState(0)
   const [unlocked, setUnlocked] = useState({ hongkong: false, seoul: false })
@@ -100,6 +102,11 @@ export function ScrollyApp() {
   // New beat (scroll or jump) always shows its card again.
   useEffect(() => {
     setCardHidden(false)
+  }, [activeId])
+
+  // Unlock mode/mute + story arrows after the user leaves Facts (e.g. clicks next).
+  useEffect(() => {
+    if (activeId !== 'hero') setPastFacts(true)
   }, [activeId])
 
   useEffect(() => {
@@ -202,7 +209,9 @@ export function ScrollyApp() {
         audioMuted,
         onAudioMutedChange: setAudioMuted,
         onBackToStory: () => setCardHidden(false),
+        onHideStoryCard: () => setCardHidden(true),
         exploreRequestToken,
+        showModeChrome: pastFacts,
       }
     : null
 
@@ -413,7 +422,7 @@ export function ScrollyApp() {
                   </div>
                 ) : (
                   <div className="scrolly-step__card-shell">
-                    {prevStep ? (
+                    {pastFacts && prevStep ? (
                       <button
                         type="button"
                         className="scrolly-step__prev"
@@ -500,7 +509,7 @@ export function ScrollyApp() {
                       )}
                       </div>
                     </div>
-                    {nextStep ? (
+                    {pastFacts && nextStep ? (
                       <button
                         type="button"
                         className="scrolly-step__next"
