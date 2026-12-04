@@ -164,8 +164,19 @@ html {
   margin-top: 0.35rem;
 }
 
-/* Shell owns stacking: corner wave (z0) under card (z1). */
+/* Shell owns stacking: corner wave (z0) under card (z1).
+   Prev/next live outside the card (above / below), not in card padding. */
 .scrolly-step__card-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Anchors corner-wave to the card top-left even when prev/next sit outside. */
+.scrolly-step__card-frame {
   position: relative;
   width: 100%;
   overflow: visible;
@@ -177,7 +188,7 @@ html {
   pointer-events: auto;
   width: 100%;
   /* Room for the absolute Hide control in the top-right */
-  padding: 1.55rem 1.2rem 1.55rem;
+  padding: 1.35rem 1.2rem 1.25rem;
   background: rgba(3, 5, 10, 0.55);
   border: 1px solid rgba(120, 160, 220, 0.22);
   backdrop-filter: blur(10px);
@@ -186,6 +197,8 @@ html {
 
 .scrolly-step__prev,
 .scrolly-step__next {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,16 +208,17 @@ html {
   color: #9db0cc;
   cursor: pointer;
   font: inherit;
+  pointer-events: auto;
 }
 
 .scrolly-step__next {
-  margin-top: 0.85rem;
-  padding: 0.35rem 0 0.1rem;
+  margin-top: 0.55rem;
+  padding: 0.25rem 0 0;
 }
 
 .scrolly-step__prev {
-  margin: 0 0 0.45rem;
-  padding: 0.1rem 0 0.35rem;
+  margin: 0 0 0.55rem;
+  padding: 0 0 0.25rem;
 }
 
 .scrolly-step__prev:hover,
@@ -262,7 +276,7 @@ html {
 
 /*
  * Top-left corner sound-wave rings (map-matched #9bb7c2).
- * Sibling of .scrolly-step__card inside .scrolly-step__card-shell — z-index
+ * Sibling of .scrolly-step__card inside .scrolly-step__card-frame — z-index
  * under the card so rings only show where they spill past the box edge.
  * Tune: count via markup; --sw-dur, --sw-size, --sw-color, --sw-op,
  * --sw-scale-end, --sw-stagger below.

@@ -408,57 +408,58 @@ export function ScrollyApp() {
                   </div>
                 ) : (
                   <div className="scrolly-step__card-shell">
-                    {/* Sibling behind the card — not a card child */}
-                    {step.id === 'birds' ? (
-                      <span
-                        className="scrolly-step__corner-wave scrolly-step__corner-wave--intro"
-                        aria-hidden="true"
-                      >
-                        {/* dB band palette: quiet → loud */}
-                        <span className="scrolly-step__corner-wave-ring" />
-                        <span className="scrolly-step__corner-wave-ring" />
-                        <span className="scrolly-step__corner-wave-ring" />
-                        <span className="scrolly-step__corner-wave-ring" />
-                        <span className="scrolly-step__corner-wave-ring" />
-                      </span>
-                    ) : (
-                      <span
-                        className="scrolly-step__corner-wave"
-                        aria-hidden="true"
-                      >
-                        <span className="scrolly-step__corner-wave-ring" />
-                        <span className="scrolly-step__corner-wave-ring" />
-                        <span className="scrolly-step__corner-wave-ring" />
-                      </span>
-                    )}
-                    <div className="scrolly-step__card">
+                    {prevStep ? (
                       <button
                         type="button"
-                        className="scrolly-step__hide"
-                        aria-label="Hide story card"
-                        title="Hide story card"
-                        onClick={hideCard}
+                        className="scrolly-step__prev"
+                        aria-label={`Previous story: ${prevStep.title}`}
+                        title={`Previous: ${prevStep.railLabel}`}
+                        onClick={() => jump(prevStep.id)}
                       >
-                        Hide
+                        <motion.span
+                          className="scrolly-step__chevron-bob"
+                          aria-hidden="true"
+                          animate={{ y: [0, -6, 0] }}
+                          transition={bobTween}
+                        >
+                          <span className="scrolly-step__prev-chevron" />
+                        </motion.span>
                       </button>
-                      {prevStep ? (
+                    ) : null}
+                    <div className="scrolly-step__card-frame">
+                      {/* Behind the card face — rings spill past the box edge */}
+                      {step.id === 'birds' ? (
+                        <span
+                          className="scrolly-step__corner-wave scrolly-step__corner-wave--intro"
+                          aria-hidden="true"
+                        >
+                          {/* dB band palette: quiet → loud */}
+                          <span className="scrolly-step__corner-wave-ring" />
+                          <span className="scrolly-step__corner-wave-ring" />
+                          <span className="scrolly-step__corner-wave-ring" />
+                          <span className="scrolly-step__corner-wave-ring" />
+                          <span className="scrolly-step__corner-wave-ring" />
+                        </span>
+                      ) : (
+                        <span
+                          className="scrolly-step__corner-wave"
+                          aria-hidden="true"
+                        >
+                          <span className="scrolly-step__corner-wave-ring" />
+                          <span className="scrolly-step__corner-wave-ring" />
+                          <span className="scrolly-step__corner-wave-ring" />
+                        </span>
+                      )}
+                      <div className="scrolly-step__card">
                         <button
                           type="button"
-                          className="scrolly-step__prev"
-                          aria-label={`Previous story: ${prevStep.title}`}
-                          title={`Previous: ${prevStep.railLabel}`}
-                          onClick={() => jump(prevStep.id)}
+                          className="scrolly-step__hide"
+                          aria-label="Hide story card"
+                          title="Hide story card"
+                          onClick={hideCard}
                         >
-                          <motion.span
-                            className="scrolly-step__chevron-bob"
-                            aria-hidden="true"
-                            animate={{ y: [0, -6, 0] }}
-                            transition={bobTween}
-                          >
-                            <span className="scrolly-step__prev-chevron" />
-                          </motion.span>
+                          Hide
                         </button>
-                      ) : null}
                       {step.year != null ? (
                         <p className="scrolly-step__year">Year {step.year}</p>
                       ) : null}
@@ -492,25 +493,26 @@ export function ScrollyApp() {
                           </p>
                         ))
                       )}
-                      {nextStep ? (
-                        <button
-                          type="button"
-                          className="scrolly-step__next"
-                          aria-label={`Next story: ${nextStep.title}`}
-                          title={`Next: ${nextStep.railLabel}`}
-                          onClick={() => jump(nextStep.id)}
-                        >
-                          <motion.span
-                            className="scrolly-step__chevron-bob"
-                            aria-hidden="true"
-                            animate={{ y: [0, 6, 0] }}
-                            transition={bobTween}
-                          >
-                            <span className="scrolly-step__next-chevron" />
-                          </motion.span>
-                        </button>
-                      ) : null}
+                      </div>
                     </div>
+                    {nextStep ? (
+                      <button
+                        type="button"
+                        className="scrolly-step__next"
+                        aria-label={`Next story: ${nextStep.title}`}
+                        title={`Next: ${nextStep.railLabel}`}
+                        onClick={() => jump(nextStep.id)}
+                      >
+                        <motion.span
+                          className="scrolly-step__chevron-bob"
+                          aria-hidden="true"
+                          animate={{ y: [0, 6, 0] }}
+                          transition={bobTween}
+                        >
+                          <span className="scrolly-step__next-chevron" />
+                        </motion.span>
+                      </button>
+                    ) : null}
                   </div>
                 )}
                 {isActiveCard && step.id === 'hongkong' ? (
